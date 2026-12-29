@@ -62,7 +62,7 @@ function doorRoute(from, to) { // цепочка проходов из комн�
 class Hero {
   constructor(a, seat, art) { Object.assign(this, {a, id: a.id, home: seat, art, room: seat.room, x: seat.x, y: seat.y, face: seat.face || 1, pose: 'stand', alpha: 1, queue: [], t: Math.random() * 5000, dist: 0,
     bubble: null, seat: seat, atHome: true, busy: false, speed: 185, spr: {}, errT: 0, trip: 0, force: null});
-    if (art) for (const n of new Set([...art.walk, ...art.poses])) { const i = new Image(); i.src = cover.base + art.dir + n + '.png'; this.spr[n] = i } }
+    if (art) for (const n of new Set([...art.walk, ...art.poses, ...(art.front || []), ...(art.back || [])])) { const i = new Image(); i.src = cover.base + art.dir + n + '.png'; this.spr[n] = i } }
   say(text, ms = 5000) { if (text) this.bubble = {text, until: now + ms} }
   go(room, x, y) { this.queue.push({k: 'goto', room, to: [x, y]}); return this }
   wait(ms, pose, face, say) { this.queue.push({k: 'wait', ms, pose: pose || 'stand', face, say}); return this }
@@ -88,6 +88,7 @@ class Hero {
         if (!moving) { q.stuck = (q.stuck || 0) + dt; if (q.stuck < 1500) { wait = true } else { q.pass = now + 2500; q.stuck = 0 } break } }
       this.waiting = wait; if (wait) { q.w = (q.w || 0) + dt; if (q.w < 3000) { this.pose = 'stand'; return } q.pass = now + 2500; q.w = 0; this.waiting = false } else q.w = 0;
       if (Math.abs(dx) > 2) this.face = dx > 0 ? 1 : -1;
+      this.dir = Math.abs(dy) > Math.abs(dx) * 1.25 ? (dy > 0 ? 'front' : 'back') : 'side';   // идёт к нам, от нас или вбок: для этого у героя кадры front / back
       if (d <= sp) { this.x = p[0]; this.y = p[1]; this.dist += d / s; if (++q.i >= q.path.length) { this.queue.shift(); this.pose = 'stand' } }
       else { this.x += dx / d * sp; this.y += dy / d * sp; this.dist += sp / s; this.pose = 'walk' } }
     else if (q.k === 'portal') { const d = q.hop.door, A = d.a === q.hop.from ? d.pa : d.pb, B = d.a === q.hop.from ? d.pb : d.pa, half = 600; q.t = (q.t || 0) + dt; this.pose = 'walk';
@@ -104,14 +105,14 @@ class Hero {
   draw() {
     const r = cover.rooms[this.room], s = scaleAt(this.room, this.seat && this.seat.sy != null ? this.seat.sy : this.y), wx = r.ox + this.x, wy = r.oy + this.y, walking = this.pose === 'walk';
     ctx.save(); ctx.globalAlpha = this.alpha; ctx.translate(wx, wy);
-    if (this.art) { const A = this.art; let name = walking ? A.walk[Math.floor(this.dist / (A.stride || 115)) % A.walk.length] : this.pose; if (!this.spr[name]) name = (A.alias && A.alias[name]) || (A.alias && A.alias.stand) || 'stand';
+    if (this.art) { const A = this.art; const turn = walking && A[this.dir] ? A[this.dir] : null; let name = turn ? turn[Math.floor(this.dist / (A.stride2 || 70)) % turn.length] : walking ? A.walk[Math.floor(this.dist / (A.stride || 115)) % A.walk.length] : this.pose; if (!this.spr[name]) name = (A.alias && A.alias[name]) || (A.alias && A.alias.stand) || 'stand';
       const im = this.spr[name]; if (!im || !im.complete || !im.naturalWidth) { ctx.restore(); return }
       const k = s * A.k, w = im.naturalWidth * k, h = im.naturalHeight * k, seated = this.seat && this.seat.z != null;
       if (!seated) { ctx.fillStyle = 'rgba(40,25,10,.22)'; ctx.beginPath(); ctx.ellipse(0, 0, 60 * s * 1.7, 17 * s * 1.7, 0, 0, 7); ctx.fill() }
       const ax = this.seat && this.seat.ax != null && !walking ? this.seat.ax : (A.ax && A.ax[name]) ?? 0.5;
-      this.fv = this.fv == null || !walking ? this.face : this.fv + Math.sign(this.face - this.fv) * Math.min(Math.abs(this.face - this.fv), 0.16);
-      const fx = Math.abs(this.fv) < 0.1 ? (this.fv < 0 ? -0.1 : 0.1) : this.fv, cyc = this.dist / ((A.stride || 115) * A.walk.length) * Math.PI * 2, sw = A.sway || 0.012;
-      if (walking) { ctx.translate(0, -Math.abs(Math.sin(cyc)) * h * (A.sway ? 0.018 : 0.006)); ctx.rotate(Math.sin(cyc) * sw * this.face) }
+      this.fv = this.fv == null || !walking || turn ? this.face : this.fv + Math.sign(this.face - this.fv) * Math.min(Math.abs(this.face - this.fv), 0.16);
+      const fx = turn ? 1 : Math.abs(this.fv) < 0.1 ? (this.fv < 0 ? -0.1 : 0.1) : this.fv, cyc = this.dist / ((A.stride || 115) * A.walk.length) * Math.PI * 2, sw = A.sway || 0.012;
+      if (turn) { const c2 = this.dist / (A.stride2 || 70) * Math.PI; ctx.translate(0, -Math.abs(Math.sin(c2)) * h * 0.014); ctx.rotate(Math.cos(c2) * 0.02) } else if (walking) { ctx.translate(0, -Math.abs(Math.sin(cyc)) * h * (A.sway ? 0.018 : 0.006)); ctx.rotate(Math.sin(cyc) * sw * this.face) }
       ctx.scale(fx, walking ? 1 : 1 + Math.sin(this.t / 900) * 0.006); ctx.drawImage(im, -w * ax, -h, w, h);
       this.box = [wx - w * 0.5, wy - h, w, h] }
     else { const h = cover.figure.h * s, col = this.a.color || '#8a8fa3', sw = walking ? Math.sin(this.dist / 16) * 0.09 : 0, bob = walking ? -Math.abs(Math.sin(this.dist / 16)) * h * 0.05 : Math.sin(this.t / 900) * h * 0.008;

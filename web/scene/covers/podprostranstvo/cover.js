@@ -40,12 +40,12 @@ const POLYABYSS = window.POLYABYSS_URL || 'https://fearlesscookielab.github.io/p
   seats: {
     samost:       {room: 'K', x: 742,  y: 700, sy: 650, z: 693, face: 1,  ax: 0.78, poses: ['sit'], out: [760,700]},
     ten:          {room: 'K', x: 1205, y: 655, face: 1,  poses: ['stand','point'], period: 12000},
-    giperkontrol: {room: 'M', x: 308,  y: 788, sy: 600, z: 802, face: -1, poses: ['work'], out: [430,700]},
+    giperkontrol: {room: 'M', x: 322,  y: 800, sy: 720, z: 802, face: 1, poses: ['chair'], out: [430,700]},
     sublimaciya:  {room: 'M', x: 590,  y: 492, face: -1, poses: ['point']},
     persona:      {room: 'M', x: 815,  y: 494, face: -1, poses: ['work','point'], period: 6000},
     ego:          {room: 'M', x: 1100, y: 505, z: 505, face: 1,  poses: ['work','point'], period: 8000, out: [1040,660]},
     trevoga:      {room: 'M', x: 1200, y: 648, face: 1,  poses: ['work','point'], period: 9000},
-    anima:        {room: 'M', x: 1290, y: 770, face: -1, poses: ['sit']}
+    anima:        {room: 'M', x: 1340, y: 795, face: -1, poses: ['sit','sit','point'], period: 14000}
   },
   // свободные места: новый агент сам занимает следующее
   spare: [
@@ -68,20 +68,22 @@ const POLYABYSS = window.POLYABYSS_URL || 'https://fearlesscookielab.github.io/p
   },
   // рисованные герои. k — во сколько раз увеличить картинку (листы уменьшены до 0.6).
   heroes: {
-    samost:       {dir: 'geroi/samost/', k: 1.667, walk: ['p1','p2','p3','p4','p5','p6','p7','p8'], stride: 62, poses: ['stand','sit','listen','point'], alias: {work:'sit'},
-                   ax: {p1:0.548,p2:0.548,p3:0.548,p4:0.548,p5:0.548,p6:0.548,p7:0.548,p8:0.548,stand:0.495,sit:0.461,listen:0.433,point:0.571,w1:0.531,w2:0.609,w3:0.53,w4:0.645,s1:0.531,s2:0.609,s3:0.53,s4:0.645}},
-    ten:          {dir: 'geroi/ten/', k: 1.667, sway: 0.03, walk: ['p1','p2','p3','p4','p5','p6','p7','p8'], stride: 62, poses: ['stand','sit','work','point'],
-                   ax: {p1:0.65,p2:0.65,p3:0.65,p4:0.65,p5:0.65,p6:0.65,p7:0.65,p8:0.65,w1:0.65,w2:0.602,stand:0.515,sit:0.468,work:0.636,point:0.548,s1:0.65,s2:0.602}},
-    giperkontrol: {dir: 'geroi/giperkontrol/', k: 1.667, walk: ['p1','p2','p3','p4','p5','p6','p7','p8'], stride: 62, poses: ['work','point','sit'], alias: {stand:'point'},
-                   ax: {p1:0.524,p2:0.524,p3:0.524,p4:0.524,p5:0.524,p6:0.524,p7:0.524,p8:0.524,w1:0.51,w2:0.564,w3:0.516,work:0.38,point:0.573,sit:0.501,s1:0.51,s2:0.564,s3:0.516,s4:0.564}},
-    sublimaciya:  {dir: 'geroi/sublimaciya/', k: 1.667, walk: ['p1','p2','p3','p4','p5','p6','p7','p8'], stride: 62, poses: ['work','point','sit'], alias: {stand:'point'},
-                   ax: {p1:0.571,p2:0.571,p3:0.571,p4:0.571,p5:0.571,p6:0.571,p7:0.571,p8:0.571,w1:0.509,w2:0.539,w3:0.501,work:0.551,point:0.3,sit:0.436,s1:0.509,s2:0.539,s3:0.501,s4:0.539}},
+    samost:       {dir: 'geroi/samost/', front: ['f1','f2'], back: ['b1','b2'], stride2: 70, k: 1.667, walk: ['p1','p2','p3','p4','p5','p6','p7','p8'], stride: 62, poses: ['stand','sit','listen','point'], alias: {work:'sit'},
+                   ax: {p1:0.548,p2:0.548,p3:0.548,p4:0.548,p5:0.548,p6:0.548,p7:0.548,p8:0.548,stand:0.495,sit:0.461,listen:0.433,point:0.571,w1:0.531,w2:0.609,w3:0.53,w4:0.645,s1:0.531,s2:0.609,s3:0.53,s4:0.645,f1:0.493,f2:0.497,b1:0.517,b2:0.499}},
+    ten:          {dir: 'geroi/ten/', front: ['f1','f2'], back: ['b1','b2'], stride2: 70, k: 1.667, sway: 0.03, walk: ['p1','p2','p3','p4','p5','p6','p7','p8'], stride: 62, poses: ['stand','sit','work','point'],
+                   ax: {p1:0.65,p2:0.65,p3:0.65,p4:0.65,p5:0.65,p6:0.65,p7:0.65,p8:0.65,w1:0.65,w2:0.602,stand:0.515,sit:0.468,work:0.636,point:0.548,s1:0.65,s2:0.602,f1:0.53,f2:0.49,b1:0.525,b2:0.472}},
+    giperkontrol: {dir: 'geroi/giperkontrol/', front: ['f1','f2'], back: ['b1','b2'], stride2: 70, k: 1.667, walk: ['p1','p2','p3','p4','p5','p6','p7','p8'], stride: 62, poses: ['work','point','sit','chair'], alias: {stand:'point'},
+                   ax: {p1:0.524,p2:0.524,p3:0.524,p4:0.524,p5:0.524,p6:0.524,p7:0.524,p8:0.524,w1:0.51,w2:0.564,w3:0.516,work:0.38,point:0.573,sit:0.501,s1:0.51,s2:0.564,s3:0.516,s4:0.564,f1:0.486,f2:0.504,b1:0.499,b2:0.494,chair:0.58}},
+    sublimaciya:  {dir: 'geroi/sublimaciya/', front: ['f1','f2'], back: ['b1','b2'], stride2: 70, k: 1.667, walk: ['p1','p2','p3','p4','p5','p6','p7','p8'], stride: 62, poses: ['work','point','sit'], alias: {stand:'point'},
+                   ax: {p1:0.571,p2:0.571,p3:0.571,p4:0.571,p5:0.571,p6:0.571,p7:0.571,p8:0.571,w1:0.509,w2:0.539,w3:0.501,work:0.551,point:0.3,sit:0.436,s1:0.509,s2:0.539,s3:0.501,s4:0.539,f1:0.489,f2:0.508,b1:0.504,b2:0.5}},
     persona:      {dir: 'geroi/persona/', k: 1.667, sway: 0.03, walk: ['p1','p2','p3','p4','p5','p6','p7','p8'], stride: 62, poses: ['work','point','sit'], alias: {stand:'point'},
                    ax: {p1:0.485,p2:0.485,p3:0.485,p4:0.485,p5:0.485,p6:0.485,p7:0.485,p8:0.485,w1:0.485,w2:0.595,w3:0.479,work:0.422,point:0.476,sit:0.538,s1:0.485,s2:0.595,s3:0.479,s4:0.595}},
     ego:          {dir: 'geroi/ego/', k: 1.667, sway: 0.03, walk: ['p1','p2','p3','p4','p5','p6','p7','p8'], stride: 62, poses: ['work','point','sit'], alias: {stand:'point'},
                    ax: {p1:0.467,p2:0.467,p3:0.467,p4:0.467,p5:0.467,p6:0.467,p7:0.467,p8:0.467,w1:0.467,w2:0.376,w3:0.458,work:0.617,point:0.407,sit:0.445,s1:0.467,s2:0.376,s3:0.458,s4:0.376}},
     trevoga:      {dir: 'geroi/trevoga/', k: 1.667, walk: ['p1','p2','p3','p4','p5','p6','p7','p8'], stride: 62, poses: ['work','point','sit'], alias: {stand:'point'},
-                   ax: {p1:0.579,p2:0.579,p3:0.579,p4:0.579,p5:0.579,p6:0.579,p7:0.579,p8:0.579,w1:0.614,w2:0.681,w3:0.603,work:0.624,point:0.52,sit:0.419,s1:0.614,s2:0.681,s3:0.603,s4:0.681}}
+                   ax: {p1:0.579,p2:0.579,p3:0.579,p4:0.579,p5:0.579,p6:0.579,p7:0.579,p8:0.579,w1:0.614,w2:0.681,w3:0.603,work:0.624,point:0.52,sit:0.419,s1:0.614,s2:0.681,s3:0.603,s4:0.681}},
+    anima:        {dir: 'geroi/anima/', k: 1.667, sway: 0.03, front: ['f1','f2'], back: ['b1','b2'], stride2: 70, walk: ['w1','w2'], stride: 95, poses: ['sit','point'], alias: {stand:'point', work:'sit'},
+                   ax: {sit:0.559,point:0.488,w1:0.6,w2:0.56,f1:0.481,f2:0.519,b1:0.505,b2:0.495}}
   },
   // предметы, по которым можно нажать: открывают карточку агента
   // живая карта Polyabyss в окнах: маска окна (где небо) и её место на фоне; точки лежат в karta.js
