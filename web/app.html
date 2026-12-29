@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subspace — The Self</title>
+<style>
+:root{--paper:#f6efe1;--ink:#3a2414;--red:#8f2433;--gold:#b8862f;--blue:#26407a;--ok:#3d7a4a;--warn:#c9861a}
+*{box-sizing:border-box}body{margin:0;background:#2a1f1a;color:var(--ink);font:15px/1.5 Georgia,"Times New Roman",serif}
+header{display:flex;gap:12px;align-items:center;padding:12px 20px;background:#1c1209;color:var(--paper);flex-wrap:wrap}
+header h1{font-size:22px;margin:0;font-weight:600;letter-spacing:.5px}header .sp{flex:1}
+button,select,input{font:inherit;border-radius:6px;border:1px solid #c9b48c;padding:7px 12px;background:#fffaf0;color:var(--ink)}
+button{cursor:pointer;background:var(--gold);color:#1c1209;border:0;font-weight:600}button.ghost{background:transparent;color:var(--paper);border:1px solid #6b5640}
+main{max-width:1280px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1fr 360px;gap:18px}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.card{background:var(--paper);border-radius:8px;padding:16px;box-shadow:0 4px 14px #0006;border:2px solid;border-image:linear-gradient(90deg,var(--gold),var(--red),var(--blue),var(--gold)) 1}
+.card h2{margin:0 0 8px;font-size:18px}.muted{color:#7a6650;font-size:13px}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.rooms{grid-template-columns:1fr}}
+.room{position:relative;aspect-ratio:16/9;background-size:cover;border-radius:6px;overflow:hidden}
+.room .t{position:absolute;left:8px;top:6px;background:#1c1209cc;color:var(--paper);font-size:12px;padding:2px 8px;border-radius:4px}
+.res{position:absolute;transform:translate(-50%,-100%);text-align:center;cursor:pointer}
+.res .b{width:34px;height:34px;border-radius:50%;background:#fffaf0;border:3px solid var(--ok);display:grid;place-items:center;font-weight:700;margin:0 auto;box-shadow:0 0 12px var(--ok)}
+.res.warn .b,.res.silent .b{border-color:var(--warn);box-shadow:0 0 14px var(--warn)}.res.error .b{border-color:var(--red);box-shadow:0 0 18px var(--red);animation:p 1s infinite alternate}
+@keyframes p{to{transform:scale(1.15)}}
+.res .n{font-size:11px;background:#1c1209cc;color:var(--paper);padding:1px 6px;border-radius:4px;margin-top:2px;white-space:nowrap}
+.self{position:absolute;transform:translate(-50%,-100%)}.self img{height:100%}
+.abyssbox{position:absolute;transform:translate(-50%,-50%);background:var(--red);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:700;box-shadow:0 0 14px var(--red)}
+pre.sum{white-space:pre-wrap;font:15px/1.6 Georgia,serif;margin:0}
+.item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid #e3d5b8}.item .tx{flex:1}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}.red{background:var(--red)}.yellow{background:var(--warn)}
+.small button{padding:4px 9px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;border-top:1px solid #e3d5b8}
+.keybox{background:#1c1209;color:#f3e2c0;padding:10px;border-radius:6px;font:12px/1.5 ui-monospace,monospace;word-break:break-all;white-space:pre-wrap}
+#auth{max-width:380px;margin:60px auto}#auth input{width:100%;margin:6px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.row input{flex:1;min-width:120px}
+.j{font-size:13px;border-top:1px dashed #e3d5b8;padding:3px 0}
+</style></head><body>
+<header><h1 id="title">Subspace</h1><span class="muted" style="color:#cdb894">The Self · The Shadow</span><span class="sp"></span>
+<a href="scene/" style="color:#e2b55a;text-decoration:none;font-weight:600">🏛 Rooms</a><select id="skin" title="Skin"></select><button id="run">▶ Morning round now</button><button class="ghost" id="out" hidden>Log out</button></header>
+<div id="auth" class="card" hidden><h2>Your own Subspace</h2><p class="muted">Sign up and you get an empty space. Connect your agents; each becomes a resident.</p>
+<input id="em" type="email" placeholder="email" autocomplete="email"><input id="pw" type="password" placeholder="password, 8+ characters">
+<div class="row"><button id="reg">Sign up</button><button class="ghost" style="color:var(--ink)" id="log">Log in</button></div><p id="aerr" class="muted"></p></div>
+<main id="app" hidden>
+ <section>
+  <div class="card" id="roomcard"><div class="rooms" id="rooms"></div><div id="listview"></div></div>
+  <div class="card" style="margin-top:18px"><h2>This morning</h2><pre class="sum" id="sum">No round yet. Press “Morning round now”.</pre><p class="muted" id="sumnote"></p></div>
+ </section>
+ <aside>
+  <div class="card"><h2>✉ Letter to the Abyss</h2><p class="muted">What The Self could not fix. Nothing happens until you press.</p><div id="abyss"></div></div>
+  <div class="card" style="margin-top:18px"><h2>Connect an agent</h2>
+   <div class="row"><input id="an" placeholder="name, e.g. Inbox agent"><input id="ah" type="number" value="24" style="max-width:80px" title="reports every N hours"></div>
+   <button id="addA">Connect</button><div id="keyout"></div></div>
+  <div class="card" style="margin-top:18px"><h2>Sites the Shadow watches</h2><div class="row"><input id="su" placeholder="https://your-site.com"><button id="addS">Add</button></div><div id="sites" class="muted"></div></div>
+  <div class="card" style="margin-top:18px"><h2>Journal</h2><div id="jr"></div></div>
+ </aside>
+</main>
+<script>
+const $=s=>document.querySelector(s);let S=null,SKIN=null;
+const api=async(p,b)=>{const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json().catch(()=>({}));if(r.status==401&&j.error=='login'){show(false);throw 0}if(!r.ok)throw j;return j};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function show(ok){$('#auth').hidden=ok;$('#app').hidden=!ok;$('#run').hidden=!ok;$('#skin').hidden=!ok;$('#out').hidden=!(ok&&S&&S.mode=='cloud')}
+async function loadSkin(n){SKIN=await (await fetch(`skins/${n}/skin.json`)).json();SKIN.id=n}
+function draw(){
+ $('#title').textContent=S.name||'Subspace';
+ const rooms=$('#rooms'),lv=$('#listview');rooms.innerHTML='';lv.innerHTML='';
+ if(SKIN.list||!SKIN.rooms.length){lv.innerHTML='<h2>Agents</h2><table>'+S.agents.map(a=>`<tr><td>${a.status=='ok'?'🟢':a.status=='error'?'🔴':'🟡'}</td><td><b>${esc(a.name)}</b></td><td class="muted">${esc(a.status)} ${esc(a.last)}</td></tr>`).join('')+'</table>'+(S.agents.length?'':'<p class="muted">No agents yet — connect one on the right.</p>')}
+ else{
+  const el={};SKIN.rooms.forEach(r=>{const d=document.createElement('div');d.className='room';d.style.backgroundImage=`url(skins/${SKIN.id}/${r.image})`;d.innerHTML=`<span class="t">${esc(r.title)}</span>`;rooms.append(d);el[r.id]=d});
+  const put=(p,node)=>{if(!el[p.room])return;node.style.left=p.x+'%';node.style.top=p.y+'%';el[p.room].append(node)};
+  if(SKIN.self){const s=document.createElement('div');s.className='self';s.style.height=(SKIN.self.height||30)+'%';s.innerHTML=`<img src="skins/${SKIN.id}/${SKIN.self.sprite}" alt="The Self" title="The Self">`;put(SKIN.self,s)}
+  if(SKIN.abyss&&S.abyss.length){const a=document.createElement('div');a.className='abyssbox';a.title='Letter to the Abyss';a.textContent=S.abyss.length;put(SKIN.abyss,a)}
+  S.agents.forEach((a,i)=>{const seat=SKIN.seats[i];if(!seat)return;const r=document.createElement('div');r.className='res '+a.status;r.title=`${a.name}: ${a.status} ${a.last}`;r.innerHTML=`<div class="b">${esc(a.name[0]||'?')}</div><div class="n">${esc(a.name)}</div>`;put(seat,r)});
+  const extra=S.agents.slice(SKIN.seats.length);if(extra.length)lv.innerHTML='<p class="muted">More agents than seats — the rest live in the list: '+extra.map(a=>esc(a.name)).join(', ')+'</p>';
+  if(!S.agents.length)lv.innerHTML='<p class="muted">The rooms are empty. Connect your first agent on the right — it takes a seat by itself.</p>'}
+ if(S.last){$('#sum').textContent=S.last.text;$('#sumnote').textContent=(S.last.used_ai?'Rewritten by AI, every number checked by code · ':'Template (no AI or AI text rejected) · ')+new Date(S.last.ts*1000).toLocaleString()}
+ $('#abyss').innerHTML=S.abyss.length?S.abyss.map(x=>`<div class="item"><span class="dot ${x.level}"></span><span class="tx">${esc(x.text)}</span><span class="small"><button data-k="${esc(x.key)}" data-a="done">Done</button> <button class="ghost" style="color:var(--ink)" data-k="${esc(x.key)}" data-a="later">Hand over</button></span></div>`).join(''):'<p class="muted">Empty. Nothing is waiting for you.</p>';
+ $('#sites').innerHTML=S.sites.map(s=>esc(s.url)).join('<br>');
+ $('#jr').innerHTML=S.journal.slice().reverse().slice(0,15).map(j=>`<div class="j"><span class="muted">${new Date(j.ts*1000).toLocaleString()}</span> · ${esc(j.text)}</div>`).join('')||'<p class="muted">Every decision will be written here.</p>';
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{S=await api('api/press',{key:b.dataset.k,action:b.dataset.a});draw()});
+}
+async function refresh(){try{S=await api('api/state')}catch(e){return}show(true);
+ const sk=await (await fetch('api/skins')).json();$('#skin').innerHTML=sk.map(n=>`<option ${n==S.skin?'selected':''}>${n}</option>`).join('');
+ await loadSkin(sk.includes(S.skin)?S.skin:sk[0]);draw()}
+$('#skin').onchange=async e=>{await api('api/settings',{skin:e.target.value});await loadSkin(e.target.value);draw()};
+$('#run').onclick=async()=>{$('#run').disabled=true;$('#run').textContent='The Self is on the round…';try{S=await api('api/round',{});draw()}finally{$('#run').disabled=false;$('#run').textContent='▶ Morning round now'}};
+$('#addA').onclick=async()=>{const name=$('#an').value.trim();if(!name)return;const r=await api('api/agents',{name,every_hours:+$('#ah').value||24});
+ $('#keyout').innerHTML=`<p class="muted">Key for <b>${esc(name)}</b>, shown once. The agent sends its report like this:</p><div class="keybox">curl -X POST ${new URL('api/report',location.href).href} \\\n -H "Authorization: Bearer ${r.key}" \\\n -H "Content-Type: application/json" \\\n -d '{"status":"ok","text":"sent 42 emails"}'</div>`;$('#an').value='';refresh()};
+$('#addS').onclick=async()=>{await api('api/sites',{url:$('#su').value.trim()});$('#su').value='';refresh()};
+const auth=async p=>{$('#aerr').textContent='';try{await api(p,{email:$('#em').value,password:$('#pw').value});refresh()}catch(e){$('#aerr').textContent=e.error||'error'}};
+$('#reg').onclick=()=>auth('api/register');$('#log').onclick=()=>auth('api/login');
+$('#out').onclick=async()=>{await api('api/logout',{});location.reload()};
+refresh();
+</script></body></html>

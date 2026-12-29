@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Подпространство · пробная сцена</title>
+<meta name="claude:search" content="Подпространство: комнаты, где живут агенты. Три вида на выбор: акварельные кабинет и мастерская с рисованными героями, простая светлая схема комнат, нарисованная кодом, и вид списком. Герои сами ходят между комнатами, приходят с отчётом на кушетку, по нажатию открывается карточка агента со ссылкой на сайт. Языки: русский, английский, арабский.">
+<style>
+html,body{margin:0;height:100%;background:#1b1626;overflow:hidden;font-family:Georgia,"Times New Roman",serif}
+body.light{background:#f3efe6}
+canvas{display:block;width:100vw;height:100vh;cursor:grab;touch-action:none}
+#hint{position:fixed;inset-inline-start:14px;bottom:12px;max-width:calc(100vw - 180px);color:#e9d9a8;font-size:13px;background:rgba(27,22,38,.72);padding:6px 12px;border:1px solid #b9974a;border-radius:6px}
+#zoom{position:fixed;inset-inline-end:14px;bottom:12px;display:flex;gap:6px}
+#zoom button{width:38px;height:38px;font-size:20px;border-radius:6px;border:1px solid #b9974a;background:#2a2140;color:#e9d9a8;cursor:pointer}
+#views{position:fixed;inset-inline-end:14px;top:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center;z-index:5;color:#e9d9a8;font-size:14px;max-width:calc(100vw - 28px)}
+#views button{padding:7px 12px;border-radius:6px;border:1px solid #b9974a;background:#2a2140;color:#e9d9a8;cursor:pointer;font:14px Georgia,serif}
+#views button.on{background:#b9974a;color:#1b1626}
+#views i{width:10px}
+body.light #views,body.spisok #views{color:#6b5a36}
+body.light #views button,body.spisok #views button,body.light #zoom button{background:#fffdf8;color:#4a3d22;border-color:#c9b185}
+body.light #views button.on,body.spisok #views button.on{background:#8a7a58;color:#fff;border-color:#8a7a58}
+body.light #hint{background:rgba(255,253,248,.9);color:#5a4c2e;border-color:#c9b185}
+#card{position:fixed;inset-inline-start:14px;top:12px;width:min(330px,calc(100vw - 28px));background:#fcf6e4;color:#3a2a18;border:2px solid #b9974a;border-radius:12px;padding:16px 18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:6;box-sizing:border-box}
+#card[hidden]{display:none}
+#card h2{margin:0 26px 2px 0;font-size:23px;font-weight:normal}#card .role{margin:0 0 10px;color:#7a6846;font-size:14px}
+#card .x{position:absolute;inset-inline-end:8px;top:6px;border:0;background:none;font-size:24px;color:#7a6846;cursor:pointer}
+#card dl{margin:12px 0 14px}#card dt{font-size:12px;color:#7a6846;letter-spacing:.4px;text-transform:uppercase;margin-top:8px}#card dd{margin:2px 0 0;font-size:16px;line-height:1.35}
+#card .btns{display:flex;flex-direction:column;gap:8px}
+#card .b{display:block;text-align:center;padding:9px 12px;border-radius:8px;border:1px solid #6b2f8a;background:#6b2f8a;color:#fff;text-decoration:none;font:15px Georgia,serif;cursor:pointer}
+#card .b.call{background:#fcf6e4;color:#6b2f8a}#card .no{color:#7a6846;font-size:14px}
+.st{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;border:1px solid}
+.st.rab{color:#2f6b3c;border-color:#2f6b3c}.st.zhd{color:#8a6a12;border-color:#8a6a12}.st.tih{color:#7a6846;border-color:#b9a77a}.st.lom{color:#9c2f2f;border-color:#9c2f2f}
+#list{position:fixed;inset:0;overflow:auto;background:#f6efdc;color:#3a2a18;padding:76px 5vw 40px;display:none}
+#list h1{font-size:26px;margin:0 0 4px;font-weight:normal;letter-spacing:.5px}
+#list p.sub{margin:0 0 22px;color:#7a6846}
+#list table{border-collapse:collapse;width:100%;max-width:1100px}
+#list th{text-align:start;font-weight:normal;color:#7a6846;border-bottom:2px solid #b9974a;padding:8px 10px;font-size:14px}
+#list td{border-bottom:1px solid #d9c99a;padding:12px 10px;vertical-align:top;font-size:16px;line-height:1.35}
+#list td.n b{display:block;font-size:18px}#list td.n span{color:#7a6846;font-size:14px}
+#list a{color:#6b2f8a}
+body.spisok canvas,body.spisok #hint,body.spisok #zoom,body.spisok #card{display:none}body.spisok #list{display:block}
+@media(max-width:700px){#list th:nth-child(4),#list td:nth-child(4){display:none}#views span{display:none}#hint{display:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hint"></div>
+<div id="zoom"><button id="zi">+</button><button id="zo">−</button><button id="zf">▭</button></div>
+<div id="views"></div>
+<div id="card" hidden></div>
+<div id="list"></div>
+<!-- 1. агенты  2. обложки (сколько угодно)  3. движок -->
+<script src="agents.js"></script>
+<script src="covers/podprostranstvo/cover.js"></script>
+<script src="covers/podprostranstvo/karta.js"></script>
+<script src="covers/svetlaya/cover.js"></script>
+<!-- своя комната: скопируйте covers/shablon, поправьте и раскомментируйте строку ниже -->
+<!-- <script src="covers/shablon/cover.js"></script> -->
+<script>if(!/kommunalka|subspace/.test(location.pathname)){window.AGENTS_URL="../api/agents.json";window.ABYSS_URL="../"}</script>
+<script src="engine.js"></script>
+</body></html>

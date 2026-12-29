@@ -1,0 +1,23 @@
+{
+  "name": "Subspace",
+  "about": "The Self's cabinet and the agents' workshop. Default skin.",
+  "rooms": [
+    {"id": "cabinet", "title": "Cabinet of The Self", "image": "cabinet.jpg"},
+    {"id": "workshop", "title": "Workshop", "image": "workshop.jpg"}
+  ],
+  "self": {"room": "cabinet", "x": 30, "y": 62, "sprite": "self.png", "height": 34},
+  "shadow": {"room": "cabinet", "x": 70, "y": 58},
+  "abyss": {"room": "cabinet", "x": 14, "y": 30},
+  "seats": [
+    {"room": "workshop", "x": 18, "y": 70},
+    {"room": "workshop", "x": 33, "y": 52},
+    {"room": "workshop", "x": 52, "y": 48},
+    {"room": "workshop", "x": 64, "y": 58},
+    {"room": "workshop", "x": 80, "y": 50},
+    {"room": "workshop", "x": 88, "y": 78},
+    {"room": "workshop", "x": 46, "y": 80},
+    {"room": "workshop", "x": 70, "y": 82},
+    {"room": "cabinet", "x": 47, "y": 50},
+    {"room": "cabinet", "x": 58, "y": 74}
+  ]
+}
