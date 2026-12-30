@@ -113,6 +113,7 @@ class Hero {
       this.fv = this.fv == null || !walking || turn ? this.face : this.fv + Math.sign(this.face - this.fv) * Math.min(Math.abs(this.face - this.fv), 0.16);
       const fx = turn ? 1 : Math.abs(this.fv) < 0.1 ? (this.fv < 0 ? -0.1 : 0.1) : this.fv, cyc = this.dist / ((A.stride || 115) * A.walk.length) * Math.PI * 2, sw = A.sway || 0.012;
       if (turn) { const c2 = this.dist / (A.stride2 || 70) * Math.PI; ctx.translate(0, -Math.abs(Math.sin(c2)) * h * 0.014); ctx.rotate(Math.cos(c2) * 0.02) } else if (walking) { ctx.translate(0, -Math.abs(Math.sin(cyc)) * h * (A.sway ? 0.018 : 0.006)); ctx.rotate(Math.sin(cyc) * sw * this.face) }
+      if (this.talk > now) { const pu = 0.82 + Math.sin(this.t / 260) * 0.15, g = ctx.createRadialGradient(0, -h * 0.72, h * 0.08, 0, -h * 0.72, h * 0.6); g.addColorStop(0, 'rgba(255,220,130,' + pu + ')'); g.addColorStop(1, 'rgba(255,220,130,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -h * 0.72, h * 0.6, 0, 7); ctx.fill() }   // говорит сейчас: золотое свечение
       ctx.scale(fx, walking ? 1 : 1 + Math.sin(this.t / 900) * 0.006); ctx.drawImage(im, -w * ax, -h, w, h);
       this.box = [wx - w * 0.5, wy - h, w, h] }
     else { const h = cover.figure.h * s, col = this.a.color || '#8a8fa3', sw = walking ? Math.sin(this.dist / 16) * 0.09 : 0, bob = walking ? -Math.abs(Math.sin(this.dist / 16)) * h * 0.05 : Math.sin(this.t / 900) * h * 0.008;
@@ -136,7 +137,16 @@ let repT = 0, repI = 0, repBusy = false;
 function sendReport(h) { const R = cover.report, s = R.seat, boss = heroes.find(x => x.a.boss); repBusy = true; h.busy = true; h.leave();
   h.go(s.room, (s.out || [s.x, s.y])[0], (s.out || [s.x, s.y])[1]).then(() => { if (boss && boss.atHome) boss.force = {pose: 'listen', until: now + R.ms} })
    .sitAt(s, R.ms, {ru: 'Сегодня: ' + tr(h.a.today), en: 'Today: ' + tr(h.a.today), ar: 'اليوم: ' + tr(h.a.today)}).then(() => { repBusy = false }) }
+// ---------- общий сбор: все идут к главному и садятся, говорящий подсвечен ----------
+let meet = null;
+function gather(on, ms) { if (!cover || !cover.meet) return; const boss = heroes.find(x => x.a.boss), free = h => { for (const d of cover.doors) if (d._busy === h) d._busy = null; h.queue = []; h.waiting = false };
+  if (on) { if (meet) { meet.until = now + (ms || 600000); return } meet = {until: now + (ms || 600000)}; repBusy = false; const M = cover.meet; let i = 0;
+    for (const h of heroes) { if (h.a.boss) { free(h); h.force = {pose: 'listen', until: meet.until}; continue } if ((M.skip || []).includes(h.id)) { free(h); continue } const sp = M.seats[i++]; if (!sp) break;
+      free(h); if (h.seat) h.leave(); h.atHome = false; h.busy = true; h.meet = true; const p = sp.out || [sp.x, sp.y]; h.go(sp.room, p[0], p[1]); if (sp.z != null) h.sitAt(sp, 1e9); else h.wait(1e9, sp.pose || 'stand', sp.face) } }
+  else if (meet) { meet = null; repT = 0; for (const h of heroes) { h.talk = 0; if (h.a.boss) h.force = null; if (h.meet) { h.meet = false; free(h); if (h.seat) h.leave() } } } }
+function speak(id, text, ms) { ms = ms || 7000; for (const h of heroes) h.talk = 0; const h = heroes.find(h => h.id === id); if (!h) return; h.talk = now + ms; h.bubble = null; h.say(tr(h.a.name) + ': ' + (text ? tr(text) : '♪ …'), ms) }
 function director(dt) {
+  if (meet) { if (now > meet.until) gather(false); return }
   const away = heroes.some(h => !h.atHome);   // по комнатам идёт кто-то один: спокойно и без толкотни
   for (const h of heroes) { const R = cover.rounds && cover.rounds[h.id]; if (!R) continue; h.errT -= dt;
     if (h.errT <= 0 && h.idle() && !away && !repBusy) { h.errT = R.period * (0.8 + Math.random() * 0.4); const trip = R.trips[h.trip++ % R.trips.length]; h.busy = true; h.leave(); for (const p of trip) h.go(p.room, p.x, p.y).wait(p.ms, p.pose, p.face, p.say) } }
@@ -156,7 +166,9 @@ function openCover(def) {
   c._sp = 0;
   for (const a of AG) seatAgent(a);
   document.body.classList.toggle('light', !!c.light); resize(); chrome();
+  meet = null; if (qs.has('gather')) gather(true, +qs.get('gather') > 1 ? +qs.get('gather') : 0);   // проверка: ?gather=1&ff=мс&speak=id
   for (let t = 0; t < FF; t += 33) { now += 33; director(33); for (const h of heroes) h.update(33) }
+  if (qs.get('speak')) speak(qs.get('speak'), qs.get('text'));
 }
 
 // ---------- вид, приближение ----------
@@ -289,6 +301,7 @@ addEventListener('message', e => { if (e.origin !== location.origin) return; con
   if (d.type === 'subspace-cmd') { // команды от страницы-рамки: вид, язык, приближение
     if (d.lang && T[d.lang]) { lang = d.lang; store.set('lang', lang); setView(viewId, true) }
     if (d.view) setView(d.view === 'list' ? 'spisok' : d.view);
+    if (d.gather != null) gather(!!d.gather, d.ms); if (d.speak) speak(d.speak, d.text, d.ms);   // сбор на разбор и кто говорит
     if (d.zoom === 'in') zoomAt(cv.width / 2, cv.height / 2, 1.4); else if (d.zoom === 'out') zoomAt(cv.width / 2, cv.height / 2, 1 / 1.4); else if (d.zoom === 'fit') fit(true) } });
 // ?embed=1: сцена в чужой странице, свои кнопки и подсказку не показываем (ими управляет рамка через subspace-cmd)
 if (qs.has('embed')) { document.body.classList.add('embed'); const st = document.createElement('style'); st.textContent = 'body.embed #hint,body.embed #zoom,body.embed #views{display:none!important}body.embed #list{padding-top:24px}'; document.head.appendChild(st) }

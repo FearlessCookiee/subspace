@@ -54,6 +54,12 @@ const POLYABYSS = window.POLYABYSS_URL || 'https://fearlesscookielab.github.io/p
   ],
   // отчёт: агент приходит на кушетку, главный слушает
   report: {every: 26000, ms: 9000, seat: {room: 'K', x: 800, y: 566, sy: 540, z: 579, face: -1, poses: ['sit'], out: [820,600]}},
+  // общий сбор (команда gather): трое на кушетке, остальные рядом; Тень остаётся у арки
+  meet: {skip: ['ten'], seats: [
+    {room: 'K', x: 790, y: 566, sy: 540, z: 579, face: -1, poses: ['sit'], out: [790,602]}, {room: 'K', x: 865, y: 566, sy: 540, z: 579.1, face: -1, poses: ['sit'], out: [865,602]},
+    {room: 'K', x: 940, y: 566, sy: 540, z: 579.2, face: -1, poses: ['sit'], out: [940,600]},
+    {room: 'K', x: 1040, y: 608, pose: 'stand', face: -1}, {room: 'K', x: 1160, y: 790, pose: 'stand', face: -1}, {room: 'K', x: 1330, y: 775, pose: 'stand', face: -1}
+  ]},
   // обходы: кто куда сам ходит между делом
   rounds: {
     samost: {period: 60000, trips: [
